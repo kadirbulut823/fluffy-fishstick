@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<title>Bingo Yönetici</title>
+<style>
+    body { background:#3a1c66; font-family:Arial; color:white; display:flex; flex-direction:column; align-items:center; padding:40px; }
+    .board { display:grid; grid-template-columns:repeat(4, 200px); gap:12px; margin-top:20px; }
+    
+    .cell {
+        position:relative;
+        background:#111; padding:20px; border-radius:10px;
+        cursor:pointer; text-align:center; border:2px solid #333; 
+        font-size:18px; user-select:none;
+    }
+    .cell.done { background:#5bff7a; color:black; text-decoration:line-through; border-color:#00ff3c; }
+
+    .delete-btn {
+        position:absolute;
+        top:5px; right:5px;
+        background:red;
+        border:none;
+        color:white;
+        padding:2px 6px;
+        font-size:12px;
+        border-radius:4px;
+        cursor:pointer;
+    }
+
+    button, input {
+        padding:10px 15px; margin:5px; border:none; border-radius:8px; font-size:15px;
+    }
+
+    button { background:#00d0ff; cursor:pointer; }
+    #deleteAllBtn { background:#ff4d4d; }
+
+</style>
+</head>
+<body>
+
+<h2>Bingo Kartı Oluştur</h2>
+
+<!-- Görev ekleme -->
+<input id="taskInput" type="text" placeholder="Görev ekle..." style="width:250px;">
+<button onclick="addTask()">Ekle</button>
+
+<!-- TXT içe aktarma -->
+<input type="file" id="fileInput" accept=".txt" style="margin-top:10px;" onchange="loadTxt(event)">
+<br>
+
+<!-- Kartı temizleme -->
+<button id="deleteAllBtn" onclick="clearBoard()">Kartı Temizle</button>
+
+<div class="board" id="board"></div>
+
+<script>
+function addTask(textFromTxt = null) {
+    const input = document.getElementById("taskInput");
+    const text = textFromTxt ?? input.value.trim();
+    if (text === "") return;
+
+    const board = document.getElementById("board");
+    let cell = document.createElement("div");
+    cell.className = "cell";
+    cell.textContent = text;
+
+    // Görev tamamlandı
+    cell.onclick = (e) => {
+        if (e.target.classList.contains("delete-btn")) return;
+        cell.classList.toggle("done");
+    };
+
+    // Sil butonu
+    let deleteBtn = document.createElement("button");
+    deleteBtn.className = "delete-btn";
+    deleteBtn.textContent = "X";
+    deleteBtn.onclick = () => cell.remove();
+
+    cell.appendChild(deleteBtn);
+    board.appendChild(cell);
+
+    if (!textFromTxt) input.value = "";
+}
+
+function clearBoard() {
+    document.getElementById("board").innerHTML = "";
+}
+
+function loadTxt(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+
+    const reader = new FileReader();
+    reader.onload = function(e) {
+        const lines = e.target.result.split("\n");
+        lines.forEach(line => {
+            const trimmed = line.trim();
+            if (trimmed !== "") addTask(trimmed);
+        });
+    };
+    reader.readAsText(file);
+}
+</script>
+
+</body>
+</html>
